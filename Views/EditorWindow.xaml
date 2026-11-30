@@ -1,0 +1,113 @@
+<Window x:Class="CaptureMate.Views.EditorWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="CaptureMate 편집기" Width="1180" Height="780" MinWidth="900" MinHeight="520"
+        WindowStartupLocation="CenterScreen"
+        Background="#E3E7EA"
+        FontFamily="Segoe UI, Malgun Gothic"
+        Icon="pack://application:,,,/CaptureMate;component/Assets/app.ico"
+        PreviewKeyDown="Window_PreviewKeyDown"
+        Loaded="Window_Loaded">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Row 0: actions -->
+        <Border Grid.Row="0" Background="{StaticResource Ink}" Padding="8,5">
+            <DockPanel>
+                <Border DockPanel.Dock="Left" Background="White" CornerRadius="5" Padding="6,2" Margin="2,0,14,0" VerticalAlignment="Center">
+                    <Image Source="pack://application:,,,/CaptureMate;component/Assets/logo.png" Height="20" RenderOptions.BitmapScalingMode="HighQuality" />
+                </Border>
+                <WrapPanel VerticalAlignment="Center">
+                    <Button Style="{StaticResource BarButton}" Content="＋ 새 캡처" Click="NewCapture_Click" ToolTip="영역 캡처 시작" />
+                    <Rectangle Width="1" Fill="#4A5563" Margin="6,4" />
+                    <Button Style="{StaticResource BarButton}" Content="저장" Click="Save_Click" ToolTip="Ctrl+S" />
+                    <Button Style="{StaticResource BarButton}" Content="다른 이름으로" Click="SaveAs_Click" ToolTip="Ctrl+Shift+S" />
+                    <Button Style="{StaticResource BarButton}" Content="복사" Click="Copy_Click" ToolTip="Ctrl+C" />
+                    <Button Style="{StaticResource BarButton}" Content="화면 고정" Click="Pin_Click" ToolTip="이미지를 항상 위에 띄웁니다" />
+                    <Button Style="{StaticResource BarButton}" Content="텍스트 추출" Click="Ocr_Click" ToolTip="이미지 속 글자를 복사 (OCR)" />
+                    <Rectangle Width="1" Fill="#4A5563" Margin="6,4" />
+                    <Button x:Name="UndoBtn" Style="{StaticResource BarButton}" Content="↶ 실행 취소" Click="Undo_Click" ToolTip="Ctrl+Z" />
+                    <Button x:Name="RedoBtn" Style="{StaticResource BarButton}" Content="↷ 다시 실행" Click="Redo_Click" ToolTip="Ctrl+Y" />
+                    <Rectangle Width="1" Fill="#4A5563" Margin="6,4" />
+                    <Button Style="{StaticResource BarButton}" Content="－" Click="ZoomOut_Click" ToolTip="축소 (Ctrl+휠)" />
+                    <TextBlock x:Name="ZoomText" Foreground="White" VerticalAlignment="Center" Width="46" TextAlignment="Center" Text="100%" />
+                    <Button Style="{StaticResource BarButton}" Content="＋" Click="ZoomIn_Click" ToolTip="확대 (Ctrl+휠)" />
+                    <Button Style="{StaticResource BarButton}" Content="맞춤" Click="ZoomFit_Click" />
+                    <Button Style="{StaticResource BarButton}" Content="100%" Click="Zoom100_Click" />
+                </WrapPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Row 1: tools -->
+        <Border Grid.Row="1" Background="White" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Padding="8,5">
+            <WrapPanel VerticalAlignment="Center">
+                <RadioButton Style="{StaticResource ToolButton}" GroupName="tools" Content="선택/이동" Tag="Select" Checked="Tool_Checked" ToolTip="도형 선택 · 이동 · Delete로 삭제" />
+                <RadioButton Style="{StaticResource ToolButton}" GroupName="tools" Content="펜" Tag="Pen" Checked="Tool_Checked" />
+                <RadioButton Style="{StaticResource ToolButton}" GroupName="tools" Content="선" Tag="Line" Checked="Tool_Checked" ToolTip="Shift: 45° 고정" />
+                <RadioButton Style="{StaticResource ToolButton}" GroupName="tools" Content="화살표" Tag="Arrow" IsChecked="True" Checked="Tool_Checked" ToolTip="Shift: 45° 고정" />
+                <RadioButton Style="{StaticResource ToolButton}" GroupName="tools" Content="사각형" Tag="Rect" Checked="Tool_Checked" ToolTip="Shift: 정사각형" />
+                <RadioButton Style="{StaticResource ToolButton}" GroupName="tools" Content="원" Tag="Ellipse" Checked="Tool_Checked" ToolTip="Shift: 정원" />
+                <RadioButton Style="{StaticResource ToolButton}" GroupName="tools" Content="형광펜" Tag="Highlight" Checked="Tool_Checked" />
+                <RadioButton Style="{StaticResource ToolButton}" GroupName="tools" Content="텍스트" Tag="Text" Checked="Tool_Checked" ToolTip="클릭 후 입력 · Ctrl+Enter 확정" />
+                <RadioButton Style="{StaticResource ToolButton}" GroupName="tools" Content="번호" Tag="Step" Checked="Tool_Checked" ToolTip="클릭할 때마다 번호가 자동 증가 · 우클릭 또는 더블클릭으로 수정" />
+                <RadioButton Style="{StaticResource ToolButton}" GroupName="tools" Content="모자이크" Tag="Mosaic" Checked="Tool_Checked" ToolTip="개인정보 가리기" />
+                <RadioButton Style="{StaticResource ToolButton}" GroupName="tools" Content="자르기" Tag="Crop" Checked="Tool_Checked" ToolTip="드래그 후 Enter로 적용" />
+
+                <Rectangle Width="1" Fill="{StaticResource Line}" Margin="8,3" />
+
+                <Border x:Name="CurColor" Width="24" Height="24" CornerRadius="12" BorderBrush="#8A96A0" BorderThickness="1" Margin="4,0,6,0" ToolTip="현재 색상" />
+                <StackPanel x:Name="ColorPanel" Orientation="Horizontal" VerticalAlignment="Center" />
+
+                <Rectangle Width="1" Fill="{StaticResource Line}" Margin="8,3" />
+
+                <TextBlock Text="두께" VerticalAlignment="Center" Margin="2,0,6,0" Foreground="{StaticResource Muted}" />
+                <Slider x:Name="ThicknessSlider" Minimum="1" Maximum="20" Value="4" Width="90" VerticalAlignment="Center"
+                        IsSnapToTickEnabled="True" TickFrequency="1" ValueChanged="Thickness_Changed" />
+                <TextBlock x:Name="ThickText" Text="4" Width="22" VerticalAlignment="Center" Margin="4,0,0,0" />
+
+                <TextBlock Text="글자" VerticalAlignment="Center" Margin="8,0,6,0" Foreground="{StaticResource Muted}" />
+                <ComboBox x:Name="FontBox" Width="58" VerticalAlignment="Center" />
+
+                <CheckBox x:Name="FillCheck" Content="채우기" VerticalAlignment="Center" Margin="14,0,0,0" />
+                <CheckBox x:Name="ShadowCheck" Content="그림자" VerticalAlignment="Center" Margin="10,0,0,0" />
+
+                <Rectangle Width="1" Fill="{StaticResource Line}" Margin="10,3" />
+
+                <TextBlock Text="번호" VerticalAlignment="Center" Margin="2,0,6,0" Foreground="{StaticResource Muted}" />
+                <ComboBox x:Name="StepFormatBox" Width="92" VerticalAlignment="Center" SelectionChanged="StepStyle_Changed"
+                          ToolTip="번호 종류. 번호 도형을 선택한 상태에서 바꾸면 그 번호만 바뀝니다." />
+                <ComboBox x:Name="StepShapeBox" Width="88" VerticalAlignment="Center" Margin="4,0,0,0" SelectionChanged="StepStyle_Changed"
+                          ToolTip="번호 모양" />
+                <TextBlock Text="다음" VerticalAlignment="Center" Margin="10,0,4,0" Foreground="{StaticResource Muted}" />
+                <TextBox x:Name="NextNumBox" Width="38" Padding="2,3" Text="1" TextAlignment="Center" VerticalAlignment="Center"
+                         ToolTip="다음에 찍을 번호. 직접 고치면 거기서부터 이어집니다. (알파벳 형식은 A, b 처럼 문자도 입력 가능)" />
+            </WrapPanel>
+        </Border>
+
+        <!-- Row 2: canvas -->
+        <ScrollViewer x:Name="Scroller" Grid.Row="2" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
+                      PreviewMouseWheel="Scroller_PreviewMouseWheel" Focusable="False">
+            <Grid x:Name="Stage" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="24"
+                  MouseLeftButtonDown="Stage_MouseDown" MouseRightButtonDown="Stage_RightDown" MouseMove="Stage_MouseMove" MouseLeftButtonUp="Stage_MouseUp"
+                  Background="Transparent">
+                <Canvas x:Name="Layer" ClipToBounds="True" Background="White" UseLayoutRounding="True" />
+                <Canvas x:Name="Overlay" IsHitTestVisible="False" ClipToBounds="False" />
+            </Grid>
+        </ScrollViewer>
+
+        <!-- Row 3: status -->
+        <Border Grid.Row="3" Background="{StaticResource Ink}" Padding="12,4">
+            <DockPanel>
+                <TextBlock x:Name="PosText" DockPanel.Dock="Right" Foreground="#9FB3C0" FontSize="12" Width="120" TextAlignment="Right" />
+                <TextBlock x:Name="InfoText" DockPanel.Dock="Left" Foreground="White" FontSize="12" Margin="0,0,18,0" />
+                <TextBlock x:Name="HintText" Foreground="#9FB3C0" FontSize="12" TextTrimming="CharacterEllipsis" />
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>
+
